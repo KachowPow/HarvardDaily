@@ -1,0 +1,5 @@
+requests>=2.31
+flask>=3.0
+pytest>=8.0
+tzdata>=2024.1  # needed on Windows for ZoneInfo
+gunicorn>=22.0  # production server (Render runs `gunicorn app:app`)

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Harvard Daily — Events</title>
+  <meta name="description" content="This week's campus events from the Harvard Gazette Events Calendar.">
+  <meta name="theme-color" content="#A51C30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">The Harvard Daily</a>
+      <nav aria-label="Sections">
+        <a href="/">Dining</a>
+        <a href="/transit">Transit</a>
+        <a href="/hours">Hours</a>
+        <a href="/events" aria-current="page">Events</a>
+        <a href="/news">Crimson</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero news-hero">
+      <p class="dateline" id="week-label">From the Harvard Gazette Events Calendar</p>
+      <h1 id="meal-title">This Week</h1>
+    </section>
+
+    <div class="toolbar">
+      <label class="hall-picker">
+        <span>Category</span>
+        <select id="category-select"><option value="">All events</option></select>
+      </label>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <section class="event-days" id="event-days" aria-live="polite">
+      <p class="empty">Loading events…</p>
+    </section>
+
+    <section class="ongoing" id="ongoing-section" aria-labelledby="ongoing-title" hidden>
+      <div class="section-head">
+        <h2 id="ongoing-title">Ongoing this week</h2>
+        <p>Exhibitions and daily events, listed once.</p>
+      </div>
+      <div class="ongoing-grid" id="ongoing"></div>
+    </section>
+
+    <footer class="page-foot">
+      <p>Events from the
+        <a id="calendar-link" href="https://news.harvard.edu/gazette/harvard-events/events-calendar/" target="_blank" rel="noopener">Harvard Gazette Events Calendar</a>.
+        Refreshes every 30 minutes. Check the event page for changes before you go.</p>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='events.js') }}"></script>
+</body>
+</html>

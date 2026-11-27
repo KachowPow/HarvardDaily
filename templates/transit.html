@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Harvard Daily — Transit</title>
+  <meta name="description" content="Live Harvard shuttles and MBTA arrivals at Harvard Square.">
+  <meta name="theme-color" content="#A51C30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">The Harvard Daily</a>
+      <nav aria-label="Sections">
+        <a href="/">Dining</a>
+        <a href="/transit" aria-current="page">Transit</a>
+        <a href="/hours">Hours</a>
+        <a href="/events">Events</a>
+        <a href="/news">Crimson</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero news-hero">
+      <p class="dateline" id="transit-status">Harvard shuttles and the T at Harvard Square</p>
+      <h1 id="meal-title">Transit</h1>
+    </section>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <div class="transit-layout">
+      <div class="transit-map-wrap">
+        <div id="transit-map" class="transit-map" role="region" aria-label="Map of Harvard shuttle routes"></div>
+        <p class="map-hint">Hover a shuttle line, stop or bus for arrival times. On a phone, tap.</p>
+      </div>
+
+      <aside class="transit-panel" aria-label="Arrivals">
+        <section>
+          <h2>Harvard shuttles</h2>
+          <ul class="route-list" id="route-list"><li class="empty">Loading routes…</li></ul>
+        </section>
+        <section>
+          <h2><span class="t-logo" aria-hidden="true">T</span> Harvard station</h2>
+          <div id="mbta-list"><p class="empty">Loading MBTA arrivals…</p></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="page-foot">
+      <p>Shuttle data from Harvard's Passio tracker; MBTA predictions from the
+        <a href="https://www.mbta.com/developers/v3-api" target="_blank" rel="noopener">MBTA v3 API</a>.
+        Updates every 15 seconds. Map © OpenStreetMap contributors.</p>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="{{ url_for('static', filename='transit.js') }}"></script>
+</body>
+</html>

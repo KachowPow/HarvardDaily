@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Harvard Daily — Hours</title>
+  <meta name="description" content="Weather, what to wear, and today's hours for Harvard libraries and gyms.">
+  <meta name="theme-color" content="#A51C30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">The Harvard Daily</a>
+      <nav aria-label="Sections">
+        <a href="/">Dining</a>
+        <a href="/transit">Transit</a>
+        <a href="/hours" aria-current="page">Hours</a>
+        <a href="/events">Events</a>
+        <a href="/news">Crimson</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="weather" id="weather" aria-label="Weather in Cambridge" aria-live="polite">
+      <p class="empty">Loading the weather…</p>
+    </section>
+
+    <section class="hero news-hero">
+      <p class="dateline" id="today-label">Libraries and gyms</p>
+      <h1 id="meal-title">Hours</h1>
+    </section>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <section class="hours-section" aria-labelledby="gyms-title">
+      <div class="section-head">
+        <h2 id="gyms-title">Gyms</h2>
+        <p><a id="gyms-link" href="https://recreation.gocrimson.com/sports/2021/5/14/facility-hours.aspx" target="_blank" rel="noopener">Harvard Recreation hours page</a></p>
+      </div>
+      <div class="gym-grid" id="gyms"><p class="empty">Loading gym hours…</p></div>
+    </section>
+
+    <section class="hours-section" aria-labelledby="libraries-title">
+      <div class="section-head">
+        <h2 id="libraries-title">Libraries</h2>
+        <p><a id="libraries-link" href="https://library.harvard.edu/libraries" target="_blank" rel="noopener">Harvard Library</a> · tap a library for the week and its desks</p>
+      </div>
+      <div class="toolbar">
+        <label class="search">
+          <span class="visually-hidden">Find a library</span>
+          <input type="search" id="library-search" placeholder="Find a library" autocomplete="off">
+        </label>
+        <div class="filters" role="group" aria-label="Library filters">
+          <button type="button" class="filter" id="open-now" aria-pressed="false">Open now</button>
+        </div>
+      </div>
+      <div id="libraries"><p class="empty">Loading library hours…</p></div>
+    </section>
+
+    <footer class="page-foot">
+      <p>Weather from the <a id="weather-link" href="https://forecast.weather.gov/MapClick.php?lat=42.3744&lon=-71.1169" target="_blank" rel="noopener">National Weather Service</a>.
+        Library hours from Harvard Library; gym hours from Harvard Recreation. Holidays change
+        hours, so check before a long walk.</p>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='hours.js') }}"></script>
+</body>
+</html>

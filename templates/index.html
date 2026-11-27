@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Harvard Daily</title>
+  <meta name="description" content="Today's rotating dishes at Annenberg and the upperclass dining halls.">
+  <meta name="theme-color" content="#A51C30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">The Harvard Daily</a>
+      <nav aria-label="Sections">
+        <a href="/" aria-current="page">Dining</a>
+        <a href="/transit">Transit</a>
+        <a href="/hours">Hours</a>
+        <a href="/events">Events</a>
+        <a href="/news">Crimson</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="meal-title">
+      <div class="dateline">
+        <button class="day-step" id="prev-day" type="button" aria-label="Previous day">‹</button>
+        <p id="date-label">Loading…</p>
+        <button class="day-step" id="next-day" type="button" aria-label="Next day">›</button>
+      </div>
+      <h1 id="meal-title">&nbsp;</h1>
+      <div class="meal-tabs" id="meal-tabs" role="group" aria-label="Meal"></div>
+    </section>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <div class="toolbar">
+      <label class="hall-picker">
+        <span>Dining hall</span>
+        <select id="hall-select"><option value="">All dining halls</option></select>
+      </label>
+      <div class="filters" role="group" aria-label="Dietary filters" id="filters"></div>
+    </div>
+
+    <section class="halls" id="halls" aria-live="polite"></section>
+
+    <footer class="page-foot">
+      <label class="staples-toggle">
+        <input type="checkbox" id="staples">
+        <span>Show everyday items like salad bar, deli and cereal</span>
+      </label>
+      <p id="foot-note"></p>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
