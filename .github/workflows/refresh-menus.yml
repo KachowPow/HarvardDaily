@@ -1,36 +1,43 @@
 # Pulls today's HUDS menus every morning and commits them to data/.
 # Setup: repo Settings -> Secrets and variables -> Actions -> New repository secret: HUDS_API_KEY
 # Run it by hand anytime from the Actions tab ("Run workflow").
+
+# When it runs
 name: Refresh dining menus
 
 on:
   schedule:
+  #We did this instead of 0 because GitHub's servers are busiest on the hour.
     - cron: "17 9 * * *"     # 09:17 UTC = 4:17am EST / 5:17am EDT (off the hour to dodge queue delays)
+  # Also adds a "Run workflow" button so you can trigger it by hand.
   workflow_dispatch:
 
 permissions:
   contents: write
-
+# prevent ovelapping runs
 concurrency:
   group: refresh-menus
-  cancel-in-progress: false
+  cancel-in-progress: false #If a second one starts, it waits insteaed of killing it
 
+#Bulk of the code
 jobs:
   refresh:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-latest # takes a fresh Linux machine GitHub provides, which is wiped after each run
+    timeout-minutes: 10 # kills it if Harvard's API never answers
     steps:
+    #1. Download repo onto the action
       - uses: actions/checkout@v4
-
+    #2 Install Python 3.12, cache pip saves downloaded packages
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
+    #3 Install the libraries listed in requirements.txt
       - run: pip install -r requirements.txt
-
+    #4. Fetch our menus
       - name: Fetch menus
         env:
+          #Pulls API key from repo's Secrets so its never written in the code
           HUDS_API_KEY: ${{ secrets.HUDS_API_KEY }}
         run: |
           DAY=$(TZ=America/New_York date +%F)
@@ -38,6 +45,7 @@ jobs:
           python huds_client.py today --date "$DAY" --json data/today.json
           cp data/today.json "data/menus/$DAY.json"
 
+      #5. Save the new files back into the repo
       - name: Commit if changed
         run: |
           git config user.name  "menu-bot"
