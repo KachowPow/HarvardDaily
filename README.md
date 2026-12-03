@@ -7,7 +7,7 @@ huds_client.py                     API client + parsing + staple filter + CLI
 test_huds_client.py                17 tests, no network needed (pytest -q)
 crimson_client.py                  The Crimson's "Most Read" headlines (+ test_crimson_client.py)
 events_client.py                   This week's Harvard Gazette calendar events (+ test_events_client.py)
-transit_client.py                  Harvard shuttles (Passio) + MBTA arrivals at Harvard (+ test_transit_client.py)
+sports_client.py                   Upcoming Harvard varsity games from gocrimson.com (+ test_sports_client.py)
 hours_client.py                    Library hours (LibCal) + MAC/Hemenway gym hours (+ test_hours_client.py)
 weather_client.py                  NWS forecast + "what to wear" rules (+ test_weather_client.py)
 app.py + templates/ + static/     the website (see below)
@@ -48,11 +48,11 @@ Then open **http://127.0.0.1:8000** in your browser. Stop the server with Ctrl+C
 With no API key the page shows the sample menus (and says so). Set `HUDS_API_KEY` and restart to see real ones. The page reads `data/today.json` first if the daily job has written one.
 
 ```
-app.py              Flask server: /  (dining),  /transit,  /hours,  /events,  /news  (Crimson),  /api/menu?date=YYYY-MM-DD&staples=1,  /api/events,  /api/news,  /api/transit/map,  /api/transit/live,  /api/hours,  /api/weather
+app.py              Flask server: /  (dining),  /sports,  /hours,  /events,  /news  (Crimson),  /api/menu?date=YYYY-MM-DD&staples=1,  /api/events,  /api/news,  /api/sports,  /api/hours,  /api/weather
 templates/index.html
 static/style.css    mobile-first, always light (white) theme
 static/app.js       meal tabs, dining-hall dropdown, vegan/vegetarian/halal filters, day arrows
-static/transit.js   the /transit page: shuttle map (Leaflet), hover cards, MBTA panel
+static/sports.js    the /sports page: every sport at a glance, sport/team/home filters, schedule
 static/hours.js     the /hours page: weather + what to wear, gym and library hours
 static/events.js    the /events page: this week's campus events, category dropdown
 static/news.js      the /news page: Crimson Most Read headlines
@@ -62,12 +62,12 @@ The **Crimson** page (`/news`) gets its Most Read list from the same public Grap
 
 The **Events** page (`/events`) reads the Harvard Gazette Events Calendar. That calendar is a Trumba calendar named `gazette`, and Trumba publishes it as a JSON feed (`trumba.com/calendars/gazette.json?startdate=YYYYMMDD&days=7`), so nothing is scraped from HTML. It shows the next 7 days starting today. Exhibitions and anything that repeats on 3+ days are listed once under "Ongoing this week" instead of every day. `/api/events` caches the week for 30 minutes.
 
-The **Transit** page (`/transit`) is a Leaflet map with OpenStreetMap tiles. Hover (or tap) a shuttle line, stop, shuttle or the T station for arrival times.
+The **Sports** page (`/sports`) lists every upcoming Harvard varsity game. Harvard Athletics (gocrimson.com) runs on SIDEARM Sports, which publishes the whole season for every team as one iCalendar feed (`gocrimson.com/calendar.ashx/calendar.ics?sport_id=0`), so nothing is scraped from HTML.
 
-* Shuttle routes, stops and route lines come from Passio GO (`passiogo.com/mapGetData.php?getStops=2`, Harvard is system `831`) — the same data the Passio GO app draws. Cached 6 hours.
-* Shuttle positions and predicted arrivals come from Harvard's public GTFS-realtime feeds (`passio3.com/harvard/passioTransit/gtfs/realtime/vehiclePositions.json` and `tripUpdates.json`), with Passio GO's `getBuses` as a fallback for positions. Cached 10 seconds; the page polls every 15.
-* Passio's static GTFS zip is **not** used: its service calendars end in June 2026, so it has no schedule for this term.
-* MBTA predictions come from `api-v3.mbta.com/predictions?filter[stop]=place-harsq` (Red Line + busway). No key needed (20 requests/min); set `MBTA_API_KEY` for a higher limit. Cached 30 seconds.
+* The page opens on an overview card for each sport with its next game per team, then the next two weeks of games day by day. Pick a sport (chips at the top, or a card) to see its whole season. Men's / Women's and "Home games only" filters apply everywhere. Filters are kept in the URL (`/sports?sport=Ice+Hockey&team=women&home=1`).
+* Every varsity team is listed in `TEAMS` in `sports_client.py`, so out-of-season sports still get a filter. A team that shows up in the feed but isn't in that list still gets one automatically.
+* Home / away / neutral: "at" games are away; "vs" games are home when the location is in Cambridge/Allston or names a Harvard venue (`HOME_PLACES`), otherwise neutral.
+* gocrimson.com sits behind a bot filter that starts refusing an address after a burst of requests, so `/api/sports` fetches the feed at most once an hour and serves the last good copy if a fetch fails.
 
 ## 3. Run the data module on its own
 

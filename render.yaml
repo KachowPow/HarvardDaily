@@ -7,7 +7,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    # One worker so every visitor shares one in-memory cache (menus, transit, weather...);
+    # One worker so every visitor shares one in-memory cache (menus, sports, weather...);
     # threads let it serve several requests at once while it waits on outside APIs.
     startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT
     healthCheckPath: /          # the page shell; doesn't call any outside API
@@ -15,6 +15,4 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.8"
       - key: HUDS_API_KEY
-        sync: false
-      - key: MBTA_API_KEY      # optional; leave blank to use the MBTA's keyless limit
         sync: false

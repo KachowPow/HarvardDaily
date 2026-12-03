@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Harvard Daily — Sports</title>
+  <meta name="description" content="Upcoming Harvard varsity games, where they're played, and how to watch.">
+  <meta name="theme-color" content="#A51C30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">The Harvard Daily</a>
+      <nav aria-label="Sections">
+        <a href="/">Dining</a>
+        <a href="/sports" aria-current="page">Sports</a>
+        <a href="/hours">Hours</a>
+        <a href="/events">Events</a>
+        <a href="/news">Crimson</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero news-hero">
+      <p class="dateline" id="sports-label">Harvard Athletics</p>
+      <h1 id="meal-title">Sports</h1>
+    </section>
+
+    <div class="sport-filters" role="group" aria-label="Sport">
+      <div class="filters" id="sport-chips"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Team">
+        <button type="button" class="filter" data-gender="" aria-pressed="true">All teams</button>
+        <button type="button" class="filter" data-gender="men" aria-pressed="false">Men's</button>
+        <button type="button" class="filter" data-gender="women" aria-pressed="false">Women's</button>
+      </div>
+      <label class="staples-toggle">
+        <input type="checkbox" id="home-only">
+        Home games only
+      </label>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <section class="sport-overview" id="overview-section" aria-labelledby="overview-title" hidden>
+      <div class="section-head">
+        <h2 id="overview-title">At a glance</h2>
+        <p>Every Harvard sport and its next game. Pick one to see its whole season.</p>
+      </div>
+      <div class="sport-grid" id="overview"></div>
+      <p class="sport-offseason" id="offseason" hidden></p>
+    </section>
+
+    <section class="sport-schedule" aria-labelledby="schedule-title">
+      <div class="section-head" id="schedule-head">
+        <h2 id="schedule-title">Coming up</h2>
+        <p id="schedule-sub"></p>
+      </div>
+      <div class="event-days" id="game-days" aria-live="polite">
+        <p class="empty">Loading games…</p>
+      </div>
+      <button type="button" class="filter show-more" id="show-more" hidden></button>
+    </section>
+
+    <footer class="page-foot">
+      <p>Schedules from
+        <a id="calendar-link" href="https://gocrimson.com/calendar" target="_blank" rel="noopener">Harvard Athletics (gocrimson.com)</a>.
+        Times are Cambridge time. Refreshes every hour; check the game page for changes before you go.</p>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='sports.js') }}"></script>
+</body>
+</html>

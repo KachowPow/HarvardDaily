@@ -23,7 +23,7 @@ import crimson_client as cc
 import events_client as ec
 import hours_client as hrs
 import huds_client as hc
-import transit_client as tc
+import sports_client as sc
 import weather_client as wc
 
 ROOT = Path(__file__).resolve().parent
@@ -38,27 +38,10 @@ _news_cache: tuple[float, list[dict]] | None = None
 EVENTS_CACHE_SECONDS = 30 * 60
 _events_cache: dict[str, tuple[float, dict]] = {}
 
-# Transit: the map (routes, stops, lines) barely changes; live positions change by the second.
-# MBTA allows 20 requests/min without a key, so its cache keeps us well under that.
-TRANSIT_MAP_SECONDS = 6 * 60 * 60
-SHUTTLE_LIVE_SECONDS = 10
-MBTA_LIVE_SECONDS = 30
-_transit_cache: dict[str, tuple[float, object]] = {}
-
-
-def _cached(key: str, max_age: float, fetch):
-    """Return a fresh-enough cached value, or fetch. On failure, fall back to a stale copy."""
-    hit = _transit_cache.get(key)
-    if hit and time.time() - hit[0] < max_age:
-        return hit[1]
-    try:
-        value = fetch()
-    except tc.TransitError:
-        if hit:
-            return hit[1]
-        raise
-    _transit_cache[key] = (time.time(), value)
-    return value
+# Sports: the season schedule changes a few times a day at most, and gocrimson.com's bot
+# filter blocks addresses that ask too often, so fetch it at most once an hour.
+SPORTS_CACHE_SECONDS = 60 * 60
+_sports_cache: tuple[float, dict] | None = None
 
 
 def _saved_menu(on: date) -> dict | None:
@@ -121,9 +104,9 @@ def events():
     return render_template("events.html")
 
 
-@app.get("/transit")
-def transit():
-    return render_template("transit.html")
+@app.get("/sports")
+def sports():
+    return render_template("sports.html")
 
 
 @app.get("/hours")
@@ -180,31 +163,20 @@ def api_events():
     return jsonify(week)
 
 
-@app.get("/api/transit/map")
-def api_transit_map():
-    """Shuttle routes, stops and route lines, plus where Harvard's T station is."""
+@app.get("/api/sports")
+def api_sports():
+    """Every upcoming Harvard varsity game this season, plus the full list of teams."""
+    global _sports_cache
+    if _sports_cache and time.time() - _sports_cache[0] < SPORTS_CACHE_SECONDS:
+        return jsonify(_sports_cache[1])
     try:
-        shuttle_map = _cached("map", TRANSIT_MAP_SECONDS, tc.fetch_shuttle_map)
-    except tc.TransitError as exc:
+        schedule = sc.fetch_schedule()
+    except sc.SportsError as exc:
+        if _sports_cache:  # stale beats nothing
+            return jsonify(_sports_cache[1])
         return jsonify(error=str(exc)), 502
-    return jsonify(**shuttle_map, mbta_station=tc.MBTA_STATION)
-
-
-@app.get("/api/transit/live")
-def api_transit_live():
-    """Where the shuttles are, predicted shuttle arrivals, and MBTA arrivals at Harvard.
-    Each half reports its own error so one feed being down doesn't blank the other."""
-    out: dict = {"server_time": int(time.time())}
-    try:
-        shuttle_map = _cached("map", TRANSIT_MAP_SECONDS, tc.fetch_shuttle_map)
-        out["shuttles"] = _cached("shuttle", SHUTTLE_LIVE_SECONDS, lambda: tc.fetch_shuttle_live(shuttle_map))
-    except tc.TransitError as exc:
-        out["shuttles_error"] = str(exc)
-    try:
-        out["mbta"] = _cached("mbta", MBTA_LIVE_SECONDS, tc.fetch_mbta_harvard)
-    except tc.TransitError as exc:
-        out["mbta_error"] = str(exc)
-    return jsonify(out)
+    _sports_cache = (time.time(), schedule)
+    return jsonify(schedule)
 
 
 # Hours and weather change slowly; these caches keep us polite to LibCal (it asks for a
