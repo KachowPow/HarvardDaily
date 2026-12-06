@@ -10,6 +10,8 @@ rain/snow chance, wind), not a model, so it's predictable and easy to tweak belo
 
 CLI:   python weather_client.py
 """
+
+#Code below is AI generated 
 from __future__ import annotations
 
 import re
@@ -37,7 +39,7 @@ def _mph(wind: object) -> int:
 def _pop(period: dict) -> int:
     return int(((period.get("probabilityOfPrecipitation") or {}).get("value")) or 0)
 
-
+#This is the Weather Service's wind-chill formula, we handwrote
 def feels_like(temp_f: float, wind_mph: float) -> float:
     """NWS wind chill (valid at or below 50°F with wind above 3 mph); otherwise the air temp."""
     if temp_f <= 50 and wind_mph > 3:
@@ -59,7 +61,7 @@ def what_to_wear(hours: list[dict]) -> list[str]:
     words = " ".join(h["short"].lower() for h in hours)
     snowy = any(w in words for w in ("snow", "flurries", "sleet", "wintry", "ice"))
     stormy = "thunder" in words
-
+#Snippet below written by us
     if coldest <= 15:
         notes = ["Bundle up: heavy winter coat, hat, gloves and a scarf."]
     elif coldest <= 30:
