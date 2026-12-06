@@ -6,7 +6,7 @@ The Harvard Daily is a multi-purpose website that puts the campus information th
 
 This website is primarily for Harvard students. All of its data is public but they all live on separate websites: HUDS, Harvard Athletics, Harvard Library, Harvard Recreation, the Harvard Gazette Events Calendar, and the Crimson. 
 
-The site is a Flash app in Python, with plain HTML, CSS, and Javascript in the browser.
+The site is a Flask app in Python, with plain HTML, CSS, and Javascript in the browser.
 
 **Video url:**
 
