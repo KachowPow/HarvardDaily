@@ -81,6 +81,8 @@ TEAMS = [
     ("Women's Water Polo", "womens-water-polo", "women"),
     ("Wrestling", "wrestling", "men"),
 ]
+
+#Code below is AI generated
 _TEAM_INFO = {name: (slug, gender) for name, slug, gender in TEAMS}
 # Longest first, so "Men's Swimming and Diving" wins over anything shorter it starts with.
 _TEAM_NAMES = sorted(_TEAM_INFO, key=len, reverse=True)
@@ -132,6 +134,10 @@ def _unescape(value: str) -> str:
 
 
 # ---------------------------------------------------------------- iCalendar
+
+
+# This function was written by us and assisted with Claude
+
 
 def parse_ics_events(text: str) -> list[dict[str, tuple[str, str]]]:
     """Split a calendar into VEVENTs: {PROPERTY: (params, raw value)}."""
@@ -213,7 +219,7 @@ def _description(raw: str) -> dict[str, str]:
             out["result"] = line
     return out
 
-
+# This function was written by us and assisted with Claude
 def _site(at_vs: str, location: str) -> str | None:
     if at_vs == "at":
         return "away"
