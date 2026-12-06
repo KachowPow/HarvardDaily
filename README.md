@@ -90,7 +90,7 @@ Crimson (/news)
 The Crimson’s five most-read stories right now. Click one to read it.
 
 **Testing:**
-You may notice that theres testing files in the source code. The project has 50 automated tests, one file per data source. They use small hand-written samples instead of the internet so they pass offline. From the project folder you can run: pytest -q
+You may notice that theres testing files in the source code. The project has 57 automated tests, one file per data source. They use small hand-written samples instead of the internet so they pass offline. From the project folder you can run: pytest -q
 
 You should then see every test pass.
 
