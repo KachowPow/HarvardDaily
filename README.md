@@ -8,7 +8,8 @@ This website is primarily for Harvard students. All of its data is public but th
 
 The site is a Flash app in Python, with plain HTML, CSS, and Javascript in the browser.
 
-**Video url: **
+**Video url:**
+
 
 **Requirements:**
 • Python 3.12. The live site runs Python 3.12.8.
@@ -24,6 +25,7 @@ The site is a Flash app in Python, with plain HTML, CSS, and Javascript in the b
 To be honest though, I don't know why you'd want to run this all on your computer when you can just go on this link to view the website: https://harvard-daily.onrender.com/
 
 **Setup: **
+
 1.  Get the code into a folder. From the submitted ZIP, unzip it and cd into the folder it creates. Or clone it from GitHub:
 
 git clone https://github.com/KachowPow/HarvardDaily.git
@@ -87,7 +89,7 @@ Events (/events)
 Crimson (/news)
 The Crimson’s five most-read stories right now. Click one to read it.
 
-Testing:
+**Testing:**
 You may notice that theres testing files in the source code. The project has 50 automated tests, one file per data source. They use small hand-written samples instead of the internet so they pass offline. From the project folder you can run: pytest -q
 
 You should then see every test pass.
