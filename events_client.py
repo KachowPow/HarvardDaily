@@ -13,6 +13,8 @@ separate, de-duplicated "ongoing" list.
 
 CLI:   python events_client.py
 """
+
+#Code below is AI generated 
 from __future__ import annotations
 
 import html
@@ -138,10 +140,11 @@ def build_week(rows: list, start: date, days: int = 7) -> dict:
     end = start + timedelta(days=days - 1)
     events = [e for e in (parse_event(r) for r in (rows if isinstance(rows, list) else [])) if e and not e["canceled"]]
 
+    #Function written by us and helped by Claude
     days_seen: dict[tuple[str, str], set[str]] = {}
     for e in events:
         days_seen.setdefault(_key(e), set()).add(e["start"][:10])
-
+    #Function written by us and helped by Claude
     def is_ongoing(e: dict) -> bool:
         return ("Exhibitions" in e["categories"]
                 or date.fromisoformat(e["start"][:10]) < start
