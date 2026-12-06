@@ -1,170 +1,94 @@
-# The Harvard Daily — dining module
+**The Harvard Daily**
+https://harvard-daily.onrender.com/
+By Ethan Men and William Thai - CS50 Final Project Fall 2026
 
-Step 1 of the project: fetch Harvard University Dining Services (HUDS) menus from Harvard's official Dining API, handle the JSON, hide the everyday staples, and output a clean per-day menu your frontend can render.
+The Harvard Daily is a multi-purpose website that puts the campus information that Harvard students check everyday on one site. It's five pages show today's rotating dining hall dishes, upcoming sports games, gym and library hours (with weather and what to wear), this week's campus events, and The Crimson's most-read stories.
 
-```
-huds_client.py                     API client + parsing + staple filter + CLI
-test_huds_client.py                17 tests, no network needed (pytest -q)
-crimson_client.py                  The Crimson's "Most Read" headlines (+ test_crimson_client.py)
-events_client.py                   This week's Harvard Gazette calendar events (+ test_events_client.py)
-sports_client.py                   Upcoming Harvard varsity games from gocrimson.com (+ test_sports_client.py)
-hours_client.py                    Library hours (LibCal) + MAC/Hemenway gym hours (+ test_hours_client.py)
-weather_client.py                  NWS forecast + "what to wear" rules (+ test_weather_client.py)
-app.py + templates/ + static/     the website (see below)
-sample_recipes.json                INVENTED rows using the documented field names, for offline dev
-requirements.txt
-.github/workflows/refresh-menus.yml  daily scheduled refresh (see Hosting)
-```
+This website is primarily for Harvard students. All of its data is public but they all live on separate websites: HUDS, Harvard Athletics, Harvard Library, Harvard Recreation, the Harvard Gazette Events Calendar, and the Crimson. 
 
-## 1. Get an API key (do this first — approval can take a while)
+The site is a Flash app in Python, with plain HTML, CSS, and Javascript in the browser.
 
-The data comes from **HUIT's Dining API v3** on the Harvard API Portal. It's free but gated behind HarvardKey:
+**Video url: 
+**
+**Requirements:**
+• Python 3.12. The live site runs Python 3.12.8.
+• The Python packages in requirements.txt, installed in Setup below:
+    ◦ requests 2.31 or newer, for calling the data sources
+    ◦ flask 3.0 or newer, the web server
+    ◦ pytest 8.0 or newer, for the tests
+    ◦ tzdata, time-zone data that Windows needs for Boston time
+    ◦ gunicorn 22.0 or newer, the production server (not needed to run locally)
+• An internet connection. The site fetches live data from the sources above.
+• Optional: a Harvard Dining API key for real menus. Without one, the Dining page shows sample menus. See Configuration.
 
-1. Go to `portal.apis.huit.harvard.edu` and sign in with HarvardKey.
-2. Register an app (e.g. "The Harvard Daily").
-3. Request access to the **Dining API** for that app. The API's product owner is notified about your request.
-4. Once approved, your app's **Client ID** is the key. It goes in the `X-Api-Key` header — never in the URL (the portal says query-string keys are blocked).
+To be honest though, I don't know why you'd want to run this all on your computer when you can just go on this link to view the website: https://harvard-daily.onrender.com/
 
-Facts from the portal docs that shape the design:
+**Setup: **
+1.  Get the code into a folder. From the submitted ZIP, unzip it and cd into the folder it creates. Or clone it from GitHub:
 
-| | |
-|---|---|
-| Base URL | `https://go.apis.huit.harvard.edu/ats/dining/v3` |
-| Endpoints | `GET /locations`, `GET /events?locationId=05`, `GET /recipes?date=…&locationId=…`, `GET /recipes/{id}` |
-| `/recipes` fields | `Recipe_Number`, `Recipe_Name`, `Location_Number`, `Location_Name`, `Meal_Number`, `Meal_Name`, `Menu_Category_Name`, `Serve_Date`, `Allergens`, `Recipe_Print_As_Character`, `Calories`, `Serving_Size`, `Ingredient_List`, plus full nutrition |
-| History | **None.** The API only has current data, loaded nightly from HUDS's FoodPro system. If you want "how often does this item appear", *you* have to store each day — that's what your SQLite step is for. |
+git clone https://github.com/KachowPow/HarvardDaily.git
+cd HarvardDaily
 
-Still waiting on approval? Two fallbacks: the public FoodPro menu pages (`foodpro.huds.harvard.edu`, which is what your BeautifulSoup step would scrape), or CS50's older Dining API (`api.cs50.io/dining`, no key) — I couldn't confirm the CS50 one still serves current data, so test it before relying on it.
+2. Install the packages:
 
-## 2. See the website
-
-```bash
 pip install -r requirements.txt
+
+There is no database to create and nothing to compile.
+
+**Configuration**
+The site runs with no configuration at all. Every setting below is optional.
+
+| Variable | What it does | Default |
+| --- | --- | --- |
+| `HUDS_API_KEY` | Your Harvard Dining API key. Without it, the Dining page shows invented sample menus and says so. | Not set |
+| `HUDS_DATE_FORMAT` | The date format sent to the Dining API, if it ever changes | `%m/%d/%Y` |
+| `HUDS_BASE_URL` | The Dining API address | `https://go.apis.huit.harvard.edu/ats/dining/v3` |
+| `PORT` | The port the local server listens on | `8000` |
+| `FLASK_DEBUG` | `1` turns on Flask's debugger and auto-reload when running locally; `0` turns it off | `1` |
+
+**How to run:**
+
+From the project folder type in the terminal
 python app.py
-```
 
-Then open **http://127.0.0.1:8000** in your browser. Stop the server with Ctrl+C.
+The terminal prints that the server is running on http://127.0.0.1:8000. Open that address in your browser. In cs50.dev, open the forwarded port it offers.
 
-With no API key the page shows the sample menus (and says so). Set `HUDS_API_KEY` and restart to see real ones. The page reads `data/today.json` first if the daily job has written one.
+If it runs successfully, you should see a dining page with today's date, a big heading naming the current meal, such as "Lunch," and a card for each dining hall.
 
-```
-app.py              Flask server: /  (dining),  /sports,  /hours,  /events,  /news  (Crimson),  /api/menu?date=YYYY-MM-DD&staples=1,  /api/events,  /api/news,  /api/sports,  /api/hours,  /api/weather
-templates/index.html
-static/style.css    mobile-first, always light (white) theme
-static/app.js       meal tabs, dining-hall dropdown, vegan/vegetarian/halal filters, day arrows
-static/sports.js    the /sports page: every sport at a glance, sport/team/home filters, schedule
-static/hours.js     the /hours page: weather + what to wear, gym and library hours
-static/events.js    the /events page: this week's campus events, category dropdown
-static/news.js      the /news page: Crimson Most Read headlines
-```
+**Using: **
 
-The **Crimson** page (`/news`) gets its Most Read list from the same public GraphQL endpoint (`api.thecrimson.com/graphql`, query `mostRead`) that thecrimson.com uses for its own Most Read box; the list loads after their page opens, so it can't be scraped from the homepage HTML. Their robots.txt allows crawling. `/api/news` caches it for 15 minutes. If The Crimson changes that endpoint, update `MOST_READ_QUERY` in `crimson_client.py`.
+The five pages are linked from the bar at the top of every page.
 
-The **Events** page (`/events`) reads the Harvard Gazette Events Calendar. That calendar is a Trumba calendar named `gazette`, and Trumba publishes it as a JSON feed (`trumba.com/calendars/gazette.json?startdate=YYYYMMDD&days=7`), so nothing is scraped from HTML. It shows the next 7 days starting today. Exhibitions and anything that repeats on 3+ days are listed once under "Ongoing this week" instead of every day. `/api/events` caches the week for 30 minutes.
+Dining (/)
+1.  The page opens on whichever meal is being served now in Cambridge time. Click the meal tabs to switch, for example from Lunch to Dinner.
+2.  Choose your house from the Dining hall dropdown. The site remembers it next visit. “Upperclassmen dining only” shows every house except Annenberg.
+3.  Click Vegan, Vegetarian or Halal to show only matching dishes. You can combine them.
+4.  Houses that serve an identical menu share one card that lists them all.
+5.  Everyday items like salad bar, deli and cereal are hidden; the footer says how many. Tick Show everyday items to see them.
+6.  Use the arrows beside the date to see other days. They are hidden for sample menus, which only cover one day.
 
-The **Sports** page (`/sports`) lists every upcoming Harvard varsity game. Harvard Athletics (gocrimson.com) runs on SIDEARM Sports, which publishes the whole season for every team as one iCalendar feed (`gocrimson.com/calendar.ashx/calendar.ics?sport_id=0`), so nothing is scraped from HTML.
+   
+Sports (/sports)
+1.  Each sport has a card showing each team’s next game, followed by the next two weeks of games, day by day.
+2.  Click a sport’s chip or card to see its whole remaining season.
+3.  Filter by men’s or women’s teams, or tick home games only. The filters are saved in the address, so you can share a filtered view.
+Hours (/hours)
+1.  The top shows the weather now and for the next 12 hours, with advice on what to wear.
+2.  Below are the week’s hours for the Malkin Athletic Center and Hemenway Gymnasium. Holiday hours are marked.
+3.  Then library hours for the week, with Lamont, Widener, Cabot and the SEC library first. Search by name, or show only libraries that are open now.
 
-* The page opens on an overview card for each sport with its next game per team, then the next two weeks of games day by day. Pick a sport (chips at the top, or a card) to see its whole season. Men's / Women's and "Home games only" filters apply everywhere. Filters are kept in the URL (`/sports?sport=Ice+Hockey&team=women&home=1`).
-* Every varsity team is listed in `TEAMS` in `sports_client.py`, so out-of-season sports still get a filter. A team that shows up in the feed but isn't in that list still gets one automatically.
-* Home / away / neutral: "at" games are away; "vs" games are home when the location is in Cambridge/Allston or names a Harvard venue (`HOME_PLACES`), otherwise neutral.
-* gocrimson.com sits behind a bot filter that starts refusing an address after a burst of requests, so `/api/sports` fetches the feed at most once an hour and serves the last good copy if a fetch fails.
+   
+Events (/events)
+1.  The next seven days of the Harvard Gazette events calendar, day by day.
+2.  Use the Category dropdown to show one kind of event. The choices come from the Gazette’s own categories for that week.
+3.  Exhibitions and anything on three or more days are listed once, under “Ongoing this week”. Click any event to open its page on the Gazette calendar.
 
-## 3. Run the data module on its own
+   
+Crimson (/news)
+The Crimson’s five most-read stories right now. Click one to read it.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q                                              # everything should pass
+Testing:
+You may notice that theres testing files in the source code. The project has 50 automated tests, one file per data source. They use small hand-written samples instead of the internet so they pass offline. From the project folder you can run: pytest -q
 
-# offline, no key needed
-python huds_client.py today --sample sample_recipes.json
+You should then see every test pass.
 
-# real data
-export HUDS_API_KEY=your-client-id
-python huds_client.py locations                        # see real location ids/names
-python huds_client.py today --raw data/raw.json        # dump the untouched response
-python huds_client.py today --json data/today.json     # grouped menu for the frontend
-python huds_client.py today --date 2026-12-01 --include-staples
-```
-
-From Flask/FastAPI later:
-
-```python
-from huds_client import HUDSClient, fetch_daily_menu
-menu = fetch_daily_menu(HUDSClient())   # dict, ready for jsonify()
-```
-
-### First real pull — check these four things
-
-The field **names** are from the docs; some value **formats** aren't documented, so the code makes sensible guesses you should confirm against `data/raw.json`:
-
-1. **Date format.** `?date=` is sent as `MM/DD/YYYY` (FoodPro's own format). If results come back empty or for the wrong day, set `HUDS_DATE_FORMAT` (e.g. `export HUDS_DATE_FORMAT=%Y-%m-%d`).
-2. **Staple categories.** Look at the real `Menu_Category_Name` values and edit `STAPLE_CATEGORY_KEYWORDS`.
-3. **Dietary labels.** See what `Recipe_Print_As_Character` actually contains (words? codes?) and edit `TAG_PATTERNS`.
-4. **Location names.** `UNDERGRAD_KEYWORDS` matches house names. HUDS's public menu site lists only three undergrad menus (Annenberg, Quincy, and one shared menu for every other house), so expect the "Upperclass Houses" collapse below to do a lot of work.
-
-## 4. What the code does
-
-- **HTTP:** one `requests.Session` with the key header, a 15 s timeout, and automatic retries with backoff on 429/5xx. 401/403 → `HUDSAuthError` with a hint about approval; non-JSON or other errors → `HUDSError` with a response snippet. Wrapped payloads like `{"data": [...]}` are unwrapped.
-- **Parsing:** each row → a typed `MenuItem`; bad rows are skipped and counted, never crash the run. Several `Serve_Date` formats are accepted.
-- **Filtering:** rows for other dates and non-undergrad locations are dropped; staples are hidden by category keyword. **Brain Break is never treated as a staple.** `is_staple()` already accepts a `frequency` argument — once SQLite has a few weeks of history, pass "share of days this item appeared" and it overrides the keyword list (≥ 80% by default).
-- **Grouping:** halls → meals → stations. Houses whose menus are identical are collapsed into one card listing every house that shares it, so students don't scroll past the same menu 11 times.
-
-Output shape (`--json`):
-
-```json
-{
-  "date": "2026-11-30",
-  "halls": [
-    {"name": "Annenberg Hall", "locations": ["Annenberg Hall"],
-     "meals": [{"meal": "Lunch", "stations": [
-       {"category": "Entrees", "items": [
-         {"id": "100201", "name": "Chicken Tikka Masala", "allergens": ["Milk"],
-          "tags": ["halal"], "calories": "380", "serving_size": "6 oz"}]}]}]}
-  ],
-  "hidden_staples": 5
-}
-```
-
-## 5. Hosting — cheapest setup that actually works
-
-Your data changes once a day and is the same for every user. That points to: **fetch on a schedule, store the result, serve it fast.** The catch is that the obvious "free Flask app on Render with SQLite and a background scheduler" quietly breaks:
-
-- Render's free web services **spin down after 15 minutes without traffic** and take about a minute to wake up — a background scheduler inside the app just stops while it's asleep.
-- Render's filesystem is **ephemeral**: a local SQLite file is wiped whenever the service restarts, redeploys, or spins down, and free services can't attach a persistent disk.
-
-### Recommended: $0 — GitHub Actions + Render free
-
-```
-GitHub Actions (daily cron, free)            Render free web service
-  └─ python huds_client.py today --json  ──►  Flask reads data/*.json (later dashboard.db)
-     commits data/ to the repo                 auto-redeploys on each push
-```
-
-1. Push this folder to a GitHub repo. Add `HUDS_API_KEY` under Settings → Secrets and variables → Actions.
-2. The included workflow runs every morning (~4–5am Eastern), writes `data/today.json` plus a dated copy in `data/menus/`, and commits it. Trigger it by hand from the Actions tab to test.
-3. Deploy Flask on Render's free tier with auto-deploy on push. Since the data arrives through git, ephemeral storage doesn't matter.
-4. When you add SQLite, have the **workflow** update `data/dashboard.db` and commit it, and have Flask open it read-only. The database lives in git, so history survives forever.
-
-The only cost is the ~1 minute cold start for the first visitor after a quiet stretch. If that bothers you, serve `today.json` from a static frontend on GitHub Pages instead (no cold starts) and keep Flask for later features.
-
-Before publishing data in a public repo, read the Dining API's terms of use in the portal. The menus are already public on HUDS's site, but your API key must only ever live in GitHub Secrets / Render environment variables — never in the repo.
-
-### If you'd rather pay a little for simplicity
-
-| Option | Cost | Why / why not |
-|---|---|---|
-| **PythonAnywhere paid** | ~$5/mo | Classic Flask + SQLite on a real disk + scheduled tasks, all in one place. The *free* tier won't work: outbound requests are limited to an allowlist, and free accounts created after Jan 15, 2026 don't get a scheduled task. |
-| **Heroku via GitHub Student Pack** | $0 for 2 years | Students get $13/mo of Heroku credit for 24 months — enough for a small dyno + Postgres. Filesystem is ephemeral here too, so use Postgres instead of SQLite. |
-| **Render paid + disk** | Starter instance + $0.25/GB/mo | No spin-down, SQLite on a persistent disk, in-app scheduler works. Check render.com/pricing for the current Starter price. |
-
-Skip DigitalOcean's student credit — it was removed from the GitHub Student Pack after July 31, 2026.
-
-## Sources
-
-- HUIT Dining API: portal.apis.huit.harvard.edu/docs/ats-dining/1/overview and …/routes/recipes/get
-- HUDS undergraduate menus: dining.harvard.edu/weeks-undergraduate-menus
-- CS50 Dining API: cs50.readthedocs.io/api/dining/
-- Render free tier: render.com/docs/free · persistent disks: render.com/docs/disks
-- PythonAnywhere free features: help.pythonanywhere.com/pages/FreeAccountsFeatures/
-- Heroku student offer: heroku.com/github-students
