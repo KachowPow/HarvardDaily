@@ -1,4 +1,5 @@
 // The Harvard Daily — dining page.
+// Code below is AI generated
 // Fetches /api/menu and renders it. All rendering uses textContent, never innerHTML,
 // so nothing in the menu data can inject markup into the page.
 
@@ -70,6 +71,7 @@ function el(tag, attrs = {}, ...children) {
 
 // ---------------------------------------------------------------- data
 
+// This function was written by us but assisted with Claude
 async function load() {
   const params = new URLSearchParams();
   if (state.date) params.set("date", state.date);
@@ -117,6 +119,7 @@ function defaultMeal(meals, isoDate) {
   return meals.find((m) => rank(m) >= rank(target)) || meals[meals.length - 1];
 }
 
+// This function was written by us and assisted with Claude
 function shiftDate(iso, days) {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
