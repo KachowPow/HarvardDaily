@@ -78,7 +78,7 @@ def _sample_menu(include_staples: bool) -> dict:
     menu["source"] = "sample"
     return menu
 
-
+# This function was written by us and assisted with Claude
 def load_menu(on: date, include_staples: bool = False) -> dict:
     if not include_staples:
         saved = _saved_menu(on)
@@ -127,7 +127,7 @@ def api_menu():
     except hc.HUDSError as exc:
         return jsonify(error=str(exc)), 502
 
-
+# Code below is AI generated
 @app.get("/api/news")
 def api_news():
     """The Crimson's Most Read list, cached so every page view doesn't hit their server."""
