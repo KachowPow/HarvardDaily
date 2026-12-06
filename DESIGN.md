@@ -1,5 +1,3 @@
-# The Harvard Daily: Design
-
 ## Overview
 
 The Harvard Daily is a Flask app with three layers, and every page follows the same path through them. A Python *client* module fetches and cleans one outside source. A Flask route in `app.py` caches that client's result and returns it as JSON. A JavaScript file builds the page in the browser from that JSON.
