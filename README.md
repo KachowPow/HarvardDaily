@@ -8,8 +8,8 @@ This website is primarily for Harvard students. All of its data is public but th
 
 The site is a Flash app in Python, with plain HTML, CSS, and Javascript in the browser.
 
-**Video url: 
-**
+**Video url: **
+
 **Requirements:**
 • Python 3.12. The live site runs Python 3.12.8.
 • The Python packages in requirements.txt, installed in Setup below:
