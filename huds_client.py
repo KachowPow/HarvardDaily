@@ -23,6 +23,8 @@ Usage (library):
     from huds_client import HUDSClient, fetch_daily_menu
     menu = fetch_daily_menu(HUDSClient(), date.today())
 """
+
+#Code below is AI generated 
 from __future__ import annotations
 
 import argparse
@@ -81,7 +83,7 @@ TAG_PATTERNS: dict[str, tuple[str, ...]] = {
 
 
 # --------------------------------------------------------------------------- errors
-
+#Asked Claude to include these for us
 class HUDSError(RuntimeError):
     """Something went wrong talking to the Dining API."""
 
@@ -339,6 +341,8 @@ def build_daily_menu(
     Houses that serve an identical menu (HUDS runs most houses off one menu) are
     collapsed into a single "hall" listing every location that shares it.
     """
+
+    # This function was written by us
     kept: list[MenuItem] = []
     hidden = other_dates = 0
     for item in items:
