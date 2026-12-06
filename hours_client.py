@@ -70,12 +70,12 @@ _TIME = r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?"
 TIME_RE = re.compile(_TIME, re.I)
 RANGE_RE = re.compile(_TIME + r"\s*(?:to|-|–|—)\s*" + _TIME, re.I)
 
-
+#This function was written by us and assisted with Claude
 def _minutes(h: str, m: str | None, ampm: str) -> int:
     hour = int(h) % 12 + (12 if ampm.lower() == "p" else 0)
     return hour * 60 + int(m or 0)
 
-
+# This function was written by us and assisted with Claude
 def _range(start: int, end: int) -> list[int]:
     """[start, end] in minutes after midnight; an end at/after midnight rolls past 1440."""
     return [start, end + 1440 if end <= start else end]
