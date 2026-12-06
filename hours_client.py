@@ -31,6 +31,8 @@ USER_AGENT = "TheHarvardDaily/1.0 (student dashboard)"
 TIMEOUT = 20
 DAYS = 7
 
+#Code below is AI generated
+
 # Shown first, in this order — the libraries most undergrads use.
 FEATURED_LIBRARIES = ("Lamont Library", "Widener Library", "Cabot Science Library",
                       "Science and Engineering Complex (SEC) Library")
