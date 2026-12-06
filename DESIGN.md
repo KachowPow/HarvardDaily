@@ -29,7 +29,7 @@ The browser requests a page route such as `/sports`, and Flask returns `template
 | `templates/*.html` | Five page shells sharing one header and navigation. |
 | `static/*.js` | One script per page. Each keeps a `state` object, rebuilds the page from it in `render()`, and creates elements with an `el()` helper that only ever sets text. |
 | `static/style.css` | One mobile-first stylesheet for all pages. |
-| `test_*.py` | 50 pytest tests, one file per client, using hand-written samples and fake HTTP sessions. |
+| `test_*.py` | 57 pytest tests, one file per client, using hand-written samples and fake HTTP sessions. |
 | `sample_recipes.json` | Invented menu rows with the Dining API's real field names, so the site runs without a key. |
 | `.github/workflows/refresh-menus.yml` | A daily GitHub Action that saves menus to `data/today.json` and `data/menus/<date>.json`. |
 | `render.yaml` | Hosting settings for Render: one gunicorn worker with 8 threads. |
