@@ -8,7 +8,7 @@ This website is primarily for Harvard students. All of its data is public but th
 
 The site is a Flask app in Python, with plain HTML, CSS, and Javascript in the browser.
 
-**Video url:**
+**Video url:** https://www.youtube.com/watch?v=YlAj-LQIQBI
 
 
 **Requirements:**
