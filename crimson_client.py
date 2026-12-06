@@ -7,6 +7,9 @@ endpoint for the same list. robots.txt on thecrimson.com allows all crawling.
 
 CLI:   python crimson_client.py
 """
+
+#The code below is AI generated
+
 from __future__ import annotations
 
 import json
@@ -56,6 +59,7 @@ def parse_most_read(payload: dict, limit: int = 5) -> list[dict]:
         url = _safe_url(row.get("url"), SITE)
         if not title or not url:
             continue
+        #Keep first 5 articles
         articles.append({"title": title, "url": url, "image": _safe_url(row.get("imgUrl"))})
         if len(articles) == limit:
             break
