@@ -1,5 +1,7 @@
 **The Harvard Daily**
+
 https://harvard-daily.onrender.com/
+
 By Ethan Men and William Thai - CS50 Final Project Fall 2026
 
 The Harvard Daily is a multi-purpose website that puts the campus information that Harvard students check everyday on one site. It's five pages show today's rotating dining hall dishes, upcoming sports games, gym and library hours (with weather and what to wear), this week's campus events, and The Crimson's most-read stories.
